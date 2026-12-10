@@ -326,3 +326,12 @@ export const disclaimer = [
   'Nothing on this website is legal advice, and using it does not create a lawyer-client relationship. Mr. Shrivastava is not liable for any action taken on the basis of the material here; please seek independent legal advice on your own matter.',
   'The contents of this website are the intellectual property of Mr. Abhinav Shrivastava.',
 ];
+
+// Talks and events, read from the announcements published on his earlier site (public/images/event-N-lg.webp).
+export const events = [
+  ['14 May 2020', 'Career in Litigation: Need of the Hour for Upcoming Law Graduates', 'Webinar for Amity Law School, Amity University Haryana.'],
+  ['24 June 2020', 'Public Interest Litigation', 'Webinar hosted by The Philomath.'],
+  ['28 June 2020', 'Judge, finals bench', 'The Philomath 1st National Virtual Moot Competition 2020.'],
+  ['July 2020', 'Emerging Legal Issues in an AI-Driven Bharat', 'Panelist, National Online Elocution and Article Writing Competition of Vishwakarma University and The Law Club.'],
+  ['26 August 2020', 'Access to Court and Covid-19', 'Session at the five-day virtual colloquium of the School of Law, Graphic Era Hill University.'],
+];

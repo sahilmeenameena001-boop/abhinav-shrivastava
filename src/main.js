@@ -277,6 +277,22 @@ function photos(ready) {
     gsap.to(pic.parentElement, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: pic.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
   });
 
+  // The row of event announcements can be dragged sideways with the mouse.
+  $$('[data-drag]').forEach((el) => {
+    let down = false;
+    let x0 = 0;
+    let s0 = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true;
+      x0 = e.clientX;
+      s0 = el.scrollLeft;
+      el.classList.add('is-drag');
+    });
+    addEventListener('pointermove', (e) => down && (el.scrollLeft = s0 - (e.clientX - x0)));
+    addEventListener('pointerup', () => ((down = false), el.classList.remove('is-drag')));
+  });
+
   // The fields of law: the photograph beside the list changes with the row under the pointer, or the row in view.
   const show = $('[data-show]');
   if (!show) return;

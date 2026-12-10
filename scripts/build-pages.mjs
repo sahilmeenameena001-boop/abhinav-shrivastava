@@ -1,7 +1,7 @@
 // Generates every HTML page from src/content.mjs. Run: npm run pages
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, education, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits } from '../src/content.mjs';
+import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, education, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits, events } from '../src/content.mjs';
 import { MARK, MARK_VIEWBOX, PARTS, NAME, NAME_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME, BRAND_VIEWBOX, BRAND_MARK } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -15,8 +15,8 @@ const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const count = NUM[practice.length] || String(practice.length);
 const cap = (w) => w[0].toUpperCase() + w.slice(1);
 // A photograph from public/images, in two sizes.
-const img = (name, { cls = '', sizes = '100vw', pos = '', eager = false, alt = '', attr = '' } = {}) =>
-  `<img${cls ? ` class="${cls}"` : ''} src="/images/${name}-lg.webp" srcset="/images/${name}-sm.webp 800w, /images/${name}-lg.webp 1600w" sizes="${sizes}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}${attr ? ` ${attr}` : ''}>`;
+const img = (name, { cls = '', sizes = '100vw', pos = '', eager = false, alt = '', attr = '', one = false } = {}) =>
+  `<img${cls ? ` class="${cls}"` : ''} src="/images/${name}-lg.webp" ${one ? '' : `srcset="/images/${name}-sm.webp 800w, /images/${name}-lg.webp 1600w" sizes="${sizes}"`} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}${attr ? ` ${attr}` : ''}>`;
 const tag = (n, label) => `<p class="tag" data-rise><span>${pad(n)}</span><i></i>${esc(label)}</p>`;
 
 /* ---------- the logo (drawn by scripts/make-logo.py) ---------- */
@@ -267,10 +267,18 @@ const home = () =>
       <p data-rise>${esc(profile.body[1])}</p>
       <div data-rise>${btn('Read the profile', '/profile/', 'btn-dark')}</div>
     </div>
+    <div class="about-side">
+    <figure class="about-fig"><div class="ph" data-reveal>${img('portrait', { sizes: '(max-width: 1000px) 80vw, 34vw', pos: '50% 20%', alt: `${site.name}, ${site.role}`, attr: 'data-parallax' })}</div><figcaption>${esc(site.name)} <i>·</i> ${esc(site.role)}</figcaption></figure>
     <ul class="figures">
       ${figures.map(([n, l, count]) => `<li data-rise><b ${count ? `data-count="${n}"` : ''}>${count ? '0' : n}</b><span>${esc(l)}</span></li>`).join('\n      ')}
     </ul>
+    </div>
   </div>
+</section>
+
+<section class="shelf ink" aria-label="In practice since ${site.since}">
+  <div class="shelf-photo" aria-hidden="true">${img('library', { pos: '50% 50%', attr: 'data-parallax' })}</div>
+  <div class="wrap"><p class="shelf-t" data-split>On the record <em>since ${site.since}.</em></p></div>
 </section>
 
 <section class="method-sec">
@@ -300,12 +308,12 @@ ${cta()}`
 const profilePage = () =>
   page(
     { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, enrolled with the Bar Council of Delhi in ${site.since} and in independent practice in ${site.city}.` },
-    `${phero({ n: 'A', photo: 'preamble', pos: '50% 12%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
+    `${phero({ n: 'A', photo: 'library', pos: '50% 40%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
 
 <section class="bio">
   <div class="wrap bio-grid">
     <aside class="bio-side">
-      <div class="bio-card" data-tilt>${mark('bio-mark')}<p>${esc(site.name)}</p><span>${esc(site.role)}</span></div>
+      <figure class="bio-card" data-tilt><div class="ph" data-reveal>${img('portrait', { sizes: '(max-width: 1000px) 100vw, 36vw', pos: '50% 18%', alt: `${site.name}, ${site.role}`, eager: true })}</div><figcaption>${mark('bio-mark')}<p>${esc(site.name)}</p><span>${esc(site.role)}</span></figcaption></figure>
       <dl class="glance" data-rise>${glance.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     </aside>
     <div class="bio-copy">
@@ -316,8 +324,19 @@ const profilePage = () =>
   </div>
 </section>
 
+<section class="chamber">
+  <div class="wrap chamber-grid">
+    <header class="sec-head">
+      ${tag(2, 'The office')}
+      <h2 data-split>One counsel,<br><em>and the office behind him.</em></h2>
+      <p data-rise>He practises alone. The office keeps the files, the dates and the registry work in order, and can be reached ${esc(site.hours)}.</p>
+    </header>
+    <figure class="chamber-fig"><div class="ph" data-reveal>${img('chamber', { sizes: '(max-width: 1000px) 100vw, 55vw', pos: '50% 30%', alt: `${site.name} with the office team`, attr: 'data-parallax' })}</div><figcaption>${esc(site.name)} with the office team</figcaption></figure>
+  </div>
+</section>
+
 <section class="seniors ink" aria-label="Senior Advocates he has briefed">
-  <div class="wrap">${tag(2, 'At the Bar').replace('class="tag"', 'class="tag tag-light"')}<p class="seniors-lead" data-rise>Senior Advocates he has briefed and worked alongside in the Supreme Court.</p></div>
+  <div class="wrap">${tag(3, 'At the Bar').replace('class="tag"', 'class="tag tag-light"')}<p class="seniors-lead" data-rise>Senior Advocates he has briefed and worked alongside in the Supreme Court.</p></div>
   <div class="band-track seniors-track" data-marquee>${[0, 1].map(() => `<p>${seniors.map((s) => `<span>${esc(s)}</span><i>·</i>`).join('')}</p>`).join('')}</div>
   <div class="band-track seniors-track seniors-track-2" data-marquee="-1">${[0, 1].map(() => `<p>${[...seniors].reverse().map((s) => `<span>${esc(s)}</span><i>·</i>`).join('')}</p>`).join('')}</div>
 </section>
@@ -325,7 +344,7 @@ const profilePage = () =>
 <section class="edu">
   <div class="wrap">
     <header class="sec-head">
-      ${tag(3, 'Education')}
+      ${tag(4, 'Education')}
       <h2 data-split>Pune, then <em>Bengaluru.</em></h2>
     </header>
     <ol class="edu-list" data-edu>
@@ -337,7 +356,7 @@ const profilePage = () =>
 <section class="members">
   <div class="wrap members-grid">
     <header class="sec-head">
-      ${tag(4, 'Memberships')}
+      ${tag(5, 'Memberships')}
       <h2 data-split>Bar associations<br><em>and councils.</em></h2>
     </header>
     <ul class="members-list">
@@ -346,10 +365,22 @@ const profilePage = () =>
   </div>
 </section>
 
+<section class="events">
+  <div class="wrap">
+    <header class="sec-head">
+      ${tag(6, 'Talks and events')}
+      <h2 data-split>At the lectern,<br><em>and on the bench of a moot.</em></h2>
+    </header>
+  </div>
+  <div class="events-track" data-lenis-prevent data-drag>
+    ${events.map(([d, t, h], i) => `<figure class="event" data-rise><div class="event-img">${img(`event-${i + 1}`, { one: true, alt: `Announcement: ${t}` })}</div><figcaption><span>${esc(d)}</span><b>${esc(t)}</b><small>${esc(h)}</small></figcaption></figure>`).join('\n    ')}
+  </div>
+</section>
+
 <section class="recog ink">
   <div class="wrap">
     <header class="sec-head">
-      ${tag(5, 'Recognition').replace('class="tag"', 'class="tag tag-light"')}
+      ${tag(7, 'Recognition').replace('class="tag"', 'class="tag tag-light"')}
       <h2 data-split>From the moot court<br><em>to the Bar.</em></h2>
     </header>
     <ol class="recog-list">

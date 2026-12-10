@@ -6,11 +6,12 @@ Website for Abhinav Shrivastava, Advocate-on-Record, Supreme Court of India. Bui
 - `scripts/build-pages.mjs` generates every HTML page from it (`npm run pages`; runs before `dev` and `build`).
 - `scripts/make-logo.py` draws the logo (an A whose crossbar is a balance) and the lettering into `src/marks.js` (`npm run logo`).
 - `scripts/precompile-morph.mjs` precomputes the mark-to-name morph into `src/morph.js`. Run it after changing the logo, with `npm run dev` running.
+- `scripts/process-photos.py` enlarges and cleans his own photographs from `PHOTO/old-site` (kept out of git) into `public/images`.
 - `npm run dev` (port 5193), `npm run build`, `npm run preview` (port 4194).
 
 ## Waiting on the client
 
-- His own photographs. The site uses free-licence law photographs from Wikimedia Commons (credited in the footer); the earlier site has his portrait and event photographs.
+- Better photographs of him. His portrait, office and event images come from the earlier site and are small; the portrait is cropped to hide a foreign court house behind him.
 - Confirmation of the seven practice areas added from the Diligent Lawyers site (the last seven in `src/content.mjs`).
 - Confirmation of the reworded profile, and of the list of Senior Advocates named on the profile page.
 - Blog articles and captions for the media photographs (the earlier site had none).
