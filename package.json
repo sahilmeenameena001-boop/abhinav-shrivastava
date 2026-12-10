@@ -1,0 +1,25 @@
+{
+  "name": "abhinav-shrivastava-advocate",
+  "version": "1.0.0",
+  "description": "Website for Abhinav Shrivastava, Advocate-on-Record, Supreme Court of India",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pages": "node scripts/build-pages.mjs",
+    "logo": "python -I scripts/make-logo.py",
+    "predev": "npm run pages",
+    "dev": "vite",
+    "prebuild": "npm run pages",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/hanken-grotesk": "^5.3.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
