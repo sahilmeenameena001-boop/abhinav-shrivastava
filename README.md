@@ -10,7 +10,8 @@ Website for Abhinav Shrivastava, Advocate-on-Record, Supreme Court of India. Bui
 
 ## Waiting on the client
 
-- His photographs. The site is built without any; the earlier site has a portrait and event photographs.
+- His own photographs. The site uses free-licence law photographs from Wikimedia Commons (credited in the footer); the earlier site has his portrait and event photographs.
+- Confirmation of the seven practice areas added from the Diligent Lawyers site (the last seven in `src/content.mjs`).
 - Confirmation of the reworded profile, and of the list of Senior Advocates named on the profile page.
 - Blog articles and captions for the media photographs (the earlier site had none).
 - Where the contact form should send. For now it opens the visitor's email app; set `site.formEndpoint` to change that.

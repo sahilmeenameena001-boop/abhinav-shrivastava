@@ -40,12 +40,15 @@ export const hero = {
 export const statement =
   'Every case that reaches the Supreme Court has already been decided once. The work here is to find the question of law inside it, state it plainly, and put it before the Court on a record that holds.';
 
-// The four subject areas named on his earlier site.
+// The first four are the subject areas named on his earlier site. The seven after them were added at the
+// studio's request from the practice areas of another site (Diligent Lawyers), with copy written for this one:
+// he should confirm that he takes these matters. `img` is a photograph in public/images.
 export const practice = [
   {
     slug: 'constitutional-law',
     title: 'Constitutional Law',
-    art: 'chakra',
+    img: 'preamble',
+    pos: '50% 22%',
     short: 'Writ Petitions, challenges to laws and State action, and Appeals on questions of constitutional law.',
     intro:
       'The Constitution is the measure of every law and every act of the State. This practice covers Writ Petitions before the Supreme Court and the High Courts, challenges to statutes, rules and executive orders, and Appeals that turn on a constitutional question.',
@@ -61,7 +64,7 @@ export const practice = [
   {
     slug: 'criminal-law',
     title: 'Criminal Law',
-    art: 'key',
+    img: 'criminal',
     short: 'Criminal Appeals, Special Leave Petitions, Bail, Quashing and Transfer Petitions.',
     intro:
       'A criminal case puts liberty and reputation at stake from the first day. This practice runs from Bail and Quashing before the High Court to Criminal Appeals and Special Leave Petitions before the Supreme Court.',
@@ -78,23 +81,23 @@ export const practice = [
   {
     slug: 'commercial-business-law',
     title: 'Commercial & Business Law',
-    art: 'seal',
-    short: 'Arbitration, company and insolvency matters, contract disputes and statutory Appeals.',
+    img: 'corporate',
+    short: 'Company and insolvency matters, contract disputes and statutory Appeals.',
     intro:
-      'Commercial disputes are decided on documents and on time. This practice covers Arbitration and the court proceedings around it, company and insolvency matters, contract disputes, and statutory Appeals from tribunals to the Supreme Court.',
+      'Commercial disputes are decided on documents and on time. This practice covers company and insolvency matters, contract disputes, and statutory Appeals from tribunals to the Supreme Court.',
     points: [
-      ['Arbitration', 'Appointment of arbitrators, interim relief, and challenge to and enforcement of awards.'],
+      ['Shareholder disputes', 'Disputes over oppression, mismanagement and control of a company.'],
       ['Company and insolvency matters', 'Petitions and Appeals under company and insolvency law.'],
       ['Contract disputes', 'Commercial Suits and claims arising from supply, construction and service contracts.'],
       ['Public sector undertakings', 'Representation of public sector companies in contractual and regulatory disputes.'],
       ['Statutory Appeals', 'Appeals to the Supreme Court from the orders of tribunals and regulators.'],
     ],
-    laws: ['Arbitration and Conciliation Act, 1996', 'Companies Act, 2013', 'Insolvency and Bankruptcy Code, 2016', 'Indian Contract Act, 1872', 'Commercial Courts Act, 2015'],
+    laws: ['Companies Act, 2013', 'Insolvency and Bankruptcy Code, 2016', 'Indian Contract Act, 1872', 'Commercial Courts Act, 2015'],
   },
   {
     slug: 'civil-litigation',
     title: 'General Civil Litigation',
-    art: 'gavel',
+    img: 'civil',
     short: 'Civil Appeals, Suits, Injunctions and the Review, Curative and Contempt Petitions that follow a judgment.',
     intro:
       'Most disputes between people and businesses are civil disputes. This practice covers Civil Appeals and Special Leave Petitions before the Supreme Court, Suits and Appeals below, and the petitions that follow a judgment.',
@@ -108,6 +111,126 @@ export const practice = [
     ],
     laws: ['Code of Civil Procedure, 1908', 'Limitation Act, 1963', 'Specific Relief Act, 1963', 'Transfer of Property Act, 1882'],
   },
+  {
+    slug: 'arbitration-dispute-resolution',
+    title: 'Arbitration & Dispute Resolution',
+    img: 'dispute',
+    short: 'Arbitration, Mediation and the court proceedings that begin, support and follow them.',
+    intro:
+      'A judgment is not the only way to end a dispute. This practice covers Arbitration and Mediation, and the petitions that appoint a tribunal, protect a party while the reference is pending and test the award afterwards.',
+    points: [
+      ['Arbitration', 'Claims and defences before arbitral tribunals, from the notice of Arbitration to the award.'],
+      ['Appointment of arbitrators', 'Petitions to the High Court and the Supreme Court when the parties cannot agree on a tribunal.'],
+      ['Interim relief', 'Petitions to secure money, property or position while an Arbitration is pending.'],
+      ['Challenge and enforcement of awards', 'Petitions to set aside an award, Appeals from such orders, and Execution.'],
+      ['Mediation', 'Negotiated settlement, in court-referred and private Mediation.'],
+    ],
+    laws: ['Arbitration and Conciliation Act, 1996', 'Mediation Act, 2023', 'Commercial Courts Act, 2015'],
+  },
+  {
+    slug: 'divorce-family',
+    title: 'Divorce & Family',
+    img: 'family',
+    short: 'Divorce, Custody, Maintenance and Domestic Violence matters, and the Transfer Petitions they lead to.',
+    intro:
+      'A family case is argued in court and lived at home. This practice covers Divorce, Custody, Maintenance and Domestic Violence matters, and the Transfer Petitions and Appeals such cases often lead to in the Supreme Court.',
+    points: [
+      ['Divorce', 'Divorce by Mutual Consent, contested Divorce and Judicial Separation.'],
+      ['Custody and Guardianship', 'Custody, visitation and Guardianship, decided on the welfare of the child.'],
+      ['Maintenance and Alimony', 'Interim Maintenance, Maintenance and permanent Alimony.'],
+      ['Domestic Violence', 'Protection, residence and monetary orders, and the defence of such proceedings.'],
+      ['Transfer of matrimonial cases', 'Transfer Petitions before the Supreme Court to move a case from one State to another.'],
+    ],
+    laws: ['Hindu Marriage Act, 1955', 'Special Marriage Act, 1954', 'Guardians and Wards Act, 1890', 'Protection of Women from Domestic Violence Act, 2005'],
+  },
+  {
+    slug: 'patents-trademarks',
+    title: 'Patents & Trademarks',
+    img: 'ipr',
+    short: 'Protection and enforcement of Trademarks, Patents and Copyright.',
+    intro:
+      'A name, an invention or a piece of work is property only when it is protected and defended. This practice covers advice on Trademarks, Patents and Copyright, and the disputes over their infringement.',
+    points: [
+      ['Trademarks', 'Advice on registration, and replies to objections and oppositions.'],
+      ['Patents', 'Advice on patent protection, and disputes over validity and infringement.'],
+      ['Copyright', 'Protection and licensing of written, artistic and digital work.'],
+      ['Infringement and passing off', 'Suits for Injunction and damages against the misuse of a mark or a work.'],
+      ['Appeals', 'Appeals in intellectual property matters before the High Court and the Supreme Court.'],
+    ],
+    laws: ['Trade Marks Act, 1999', 'Patents Act, 1970', 'Copyright Act, 1957'],
+  },
+  {
+    slug: 'cyber-law',
+    title: 'Cyber Law',
+    img: 'cyber',
+    short: 'Online fraud, misuse of data and identity, and disputes arising from digital transactions.',
+    intro:
+      'Business and private life have moved online, and their disputes have followed. This practice covers online fraud, the misuse of data and identity, harmful online content and the proof of electronic records in court.',
+    points: [
+      ['Online fraud', 'Complaints and proceedings over financial fraud committed online.'],
+      ['Data and privacy', 'Advice and remedies where personal or business data is misused.'],
+      ['Online content', 'Defamation, impersonation and harassment on social media, and the removal of content.'],
+      ['E-commerce disputes', 'Disputes between platforms, sellers and buyers.'],
+      ['Electronic evidence', 'Proof and admissibility of electronic records in civil and criminal proceedings.'],
+    ],
+    laws: ['Information Technology Act, 2000', 'Digital Personal Data Protection Act, 2023', 'Bharatiya Sakshya Adhiniyam, 2023'],
+  },
+  {
+    slug: 'taxation',
+    title: 'Taxation',
+    img: 'tax',
+    short: 'Tax notices, assessments and Appeals in direct and indirect tax matters.',
+    intro:
+      'A tax notice sets a deadline and expects its answer in a particular form. This practice covers notices and assessments, tax Appeals on questions of law, and Writ Petitions against orders made without jurisdiction.',
+    points: [
+      ['Notices and assessments', 'Replies to notices and representation in assessment proceedings.'],
+      ['Direct tax', 'Disputes over income tax, including reassessment and penalty.'],
+      ['Goods and Services Tax', 'Disputes over demand, input tax credit, registration and refund.'],
+      ['Tax Appeals', 'Appeals to the High Court and the Supreme Court on questions of law.'],
+      ['Writ Petitions in tax matters', 'Challenges to notices and orders made without jurisdiction or in breach of natural justice.'],
+    ],
+    laws: ['Income-tax Act, 1961', 'Income-tax Act, 2025', 'Central Goods and Services Tax Act, 2017'],
+  },
+  {
+    slug: 'real-estate-property',
+    title: 'Real Estate & Property',
+    img: 'property',
+    short: 'Title, sale and lease of property, and disputes over ownership and possession.',
+    intro:
+      'Property is often a family’s largest asset and its longest dispute. This practice covers title, sale and lease, and Suits and Appeals over ownership, possession and Partition.',
+    points: [
+      ['Title', 'Examination of title before a purchase, a loan or a development.'],
+      ['Sale and lease', 'Agreements to sell, sale deeds and leases, drafted and reviewed.'],
+      ['Possession and Injunction', 'Suits to recover possession and to restrain interference.'],
+      ['Partition', 'Division of jointly owned and ancestral property.'],
+      ['Homebuyer and builder disputes', 'Claims against developers over delay, refund and possession.'],
+    ],
+    laws: ['Transfer of Property Act, 1882', 'Registration Act, 1908', 'Specific Relief Act, 1963', 'Real Estate (Regulation and Development) Act, 2016'],
+  },
+  {
+    slug: 'employment-labour',
+    title: 'Employment & Labour',
+    img: 'employment',
+    short: 'Employment contracts, termination, workplace disputes and Service Matters.',
+    intro:
+      'An employment dispute touches a livelihood on one side and a workplace on the other. This practice covers advice to employers and employees, Service Matters and labour disputes.',
+    points: [
+      ['Employment contracts', 'Appointment letters, restrictive covenants and workplace policies.'],
+      ['Termination', 'Advice and proceedings over dismissal, retrenchment and unpaid dues.'],
+      ['Workplace disputes', 'Disciplinary inquiries and complaints of harassment at the workplace.'],
+      ['Service Matters', 'Disputes of government and public sector employees over appointment, promotion and pension.'],
+      ['Labour law compliance', 'Advice to employers on wages, social security and industrial relations.'],
+    ],
+    laws: ['Industrial Relations Code, 2020', 'Code on Wages, 2019', 'Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013'],
+  },
+];
+
+// Credit lines for the photographs (all from Wikimedia Commons).
+export const credits = [
+  'Supreme Court of India photograph by Subhashish Panigrahi, CC BY-SA 4.0, via Wikimedia Commons; cropped and toned, shared under the same licence.',
+  'Preamble page of the Constitution of India (calligraphic edition): Constituent Assembly of India, via Wikimedia Commons.',
+  'Criminal Law photograph by Patrick Hendry, CC BY-SA 4.0, via Wikimedia Commons; cropped and toned, shared under the same licence.',
+  'Other photographs: public-domain (CC0) works via Wikimedia Commons.',
 ];
 
 // His earlier site says the practice covers every jurisdiction of the Supreme Court and names these six.

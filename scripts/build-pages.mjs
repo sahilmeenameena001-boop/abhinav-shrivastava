@@ -1,7 +1,7 @@
 // Generates every HTML page from src/content.mjs. Run: npm run pages
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, education, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer } from '../src/content.mjs';
+import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, education, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits } from '../src/content.mjs';
 import { MARK, MARK_VIEWBOX, PARTS, NAME, NAME_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME, BRAND_VIEWBOX, BRAND_MARK } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -11,6 +11,12 @@ const pad = (n) => String(n).padStart(2, '0');
 const tel = (p) => p.replace(/[^\d+]/g, '').replace(/^0/, '+91');
 const arrow = '<svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const btn = (label, href, cls = '') => `<a class="btn ${cls}" href="${href}" data-magnet><span class="btn-bg"></span><span class="btn-t">${esc(label)}</span>${arrow}</a>`;
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const count = NUM[practice.length] || String(practice.length);
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
+// A photograph from public/images, in two sizes.
+const img = (name, { cls = '', sizes = '100vw', pos = '', eager = false, alt = '', attr = '' } = {}) =>
+  `<img${cls ? ` class="${cls}"` : ''} src="/images/${name}-lg.webp" srcset="/images/${name}-sm.webp 800w, /images/${name}-lg.webp 1600w" sizes="${sizes}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}${attr ? ` ${attr}` : ''}>`;
 const tag = (n, label) => `<p class="tag" data-rise><span>${pad(n)}</span><i></i>${esc(label)}</p>`;
 
 /* ---------- the logo (drawn by scripts/make-logo.py) ---------- */
@@ -34,19 +40,6 @@ const balance = () => `
     <g class="b-pan" data-b-pan="r"><path d="M88.4 52H89.4V66H88.4Z"/><path class="b-bowl" d="M79.9 66L97.9 66A9 7.5 0 0 1 79.9 66Z"/></g>
   </g>
 </svg>`;
-
-/* ---------- line drawings for the practice areas ---------- */
-const ART = {
-  // an open book standing on a column: the Constitution
-  chakra: `<path d="M100 58c-18-11-44-12-66-5v74c22-7 48-6 66 5 18-11 44-12 66-5V53c-22-7-48-6-66 5z"/><path d="M100 58v74"/><path class="ac" d="M48 74h36M48 88h36M48 102h28"/><path d="M116 74h36M116 88h36M116 102h28"/><path d="M84 148h32M88 148v26M112 148v26M78 174h44M72 182h56"/>`,
-  // a key: liberty
-  key: `<circle cx="70" cy="76" r="30"/><circle class="ac" cx="70" cy="76" r="11"/><path d="M92 97l62 62"/><path d="M134 139l-14 14M148 153l-12 12"/><path d="M154 159l10 10"/>`,
-  // a contract with a seal and ribbon
-  seal: `<path d="M52 30h74l24 24v116H52z"/><path d="M126 30v24h24"/><path d="M70 74h62M70 90h62M70 106h40"/><circle class="ac" cx="118" cy="138" r="15"/><path class="ac" d="M110 151l-5 23 13-8 13 8-5-23"/><path d="M70 142h22"/>`,
-  // a gavel on its block
-  gavel: `<path d="M64 62l40-40 28 28-40 40z"/><path d="M72 54l28 28M96 30l28 28"/><path class="ac" d="M106 78l64 64"/><path d="M160 132l14 14-10 10-14-14"/><path d="M34 168h84M44 156h64v12H44z"/>`,
-};
-const art = (key, cls = '') => `<svg class="art ${cls}" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[key]}</svg>`;
 
 /* ---------- shared chrome ---------- */
 const head = ({ title, description, path }) => `<!doctype html>
@@ -85,6 +78,7 @@ const header = (path) => `${sprite}
 
 const cta = () => `
 <section class="cta ink">
+  <div class="cta-photo" aria-hidden="true">${img('supreme-court', { pos: '50% 30%', attr: 'data-parallax' })}</div>
   <div class="cta-ribbon" aria-hidden="true"><svg viewBox="0 0 1440 300" preserveAspectRatio="none"><path data-ribbon d="M-20 210C240 60 420 290 720 160S1220 20 1460 130"/></svg></div>
   <div class="wrap cta-in">
     <p class="tag tag-light" data-rise><span>—</span><i></i>Contact</p>
@@ -107,6 +101,7 @@ const footer = () => `
       <div class="footer-col"><p class="footer-h">Office</p><a href="tel:${tel(site.phone)}">${esc(site.phone)}</a><a href="tel:${tel(site.landline)}">${esc(site.landline)}</a><a href="mailto:${site.email}">${esc(site.email)}</a><span>${esc(site.address)}</span></div>
     </div>
     <p class="footer-decl">${esc(declaration)}</p>
+    <p class="footer-credits">Photographs: ${credits.map(esc).join(' ')}</p>
     <div class="footer-bottom">
       <p>© ${YEAR} ${esc(site.name)}</p>
       <p class="footer-social">${site.social.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</p>
@@ -139,8 +134,9 @@ ${footer()}
 </html>
 `;
 
-const phero = ({ crumbs, title, lead, n }) => `
-<section class="phero ink">
+const phero = ({ crumbs, title, lead, n, photo, pos }) => `
+<section class="phero ink${photo ? ' has-photo' : ''}">
+  ${photo ? `<div class="phero-photo" aria-hidden="true">${img(photo, { eager: true, pos, attr: 'data-phero-photo' })}</div>` : ''}
   <span class="phero-n" aria-hidden="true" data-drift>${n}</span>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb" data-fade>${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i>/</i>')}</nav>
@@ -150,23 +146,47 @@ const phero = ({ crumbs, title, lead, n }) => `
   <i class="phero-line" data-line></i>
 </section>`;
 
-const areaRows = () => `
-<ol class="areas" data-areas>
+// Home: the list of fields beside a tall photograph that changes with the row in view.
+const areaShow = () => `
+<div class="show" data-show>
+  <ol class="areas">
+    ${practice
+      .map(
+        (p, i) => `<li class="area-row" data-rise>
+      <a href="/practice/${p.slug}/" data-area="${i}">
+        <span class="area-n">${pad(i + 1)}</span>
+        <span class="area-thumb">${img(p.img, { sizes: '90px', pos: p.pos })}</span>
+        <span class="area-body"><span class="area-t">${esc(p.title)}</span><span class="area-d">${esc(p.short)}</span></span>
+        <span class="area-go">${arrow}</span>
+      </a>
+    </li>`
+      )
+      .join('\n    ')}
+  </ol>
+  <div class="show-side" aria-hidden="true">
+    <div class="show-frame">
+      ${practice.map((p, i) => img(p.img, { sizes: '(max-width: 1000px) 1px, 40vw', pos: p.pos, cls: i ? '' : 'is-on', attr: `data-show-img="${i}"` })).join('')}
+      <p class="show-cap"><span data-show-n>01</span><i></i><b data-show-t>${esc(practice[0].title)}</b></p>
+      <span class="show-count"><b data-show-c>01</b> / ${pad(practice.length)}</span>
+    </div>
+  </div>
+</div>`;
+
+// Practice page: every field as a photograph card.
+const areaCards = () => `
+<ul class="cards">
   ${practice
     .map(
-      (p, i) => `<li class="area-row" data-rise>
-    <a href="/practice/${p.slug}/" data-area="${i}">
-      <span class="area-n">${pad(i + 1)}</span>
-      <span class="area-t">${esc(p.title)}</span>
-      <span class="area-d">${esc(p.short)}</span>
-      <span class="area-go">${arrow}</span>
-      ${art(p.art, 'area-art')}
-    </a>
-  </li>`
+      (p, i) => `<li data-rise><a class="card" href="/practice/${p.slug}/">
+    <span class="card-img">${img(p.img, { sizes: '(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw', pos: p.pos })}</span>
+    <span class="card-n">${pad(i + 1)}</span>
+    <span class="card-b"><b class="card-t">${esc(p.title)}</b><span class="card-d">${esc(p.short)}</span></span>
+    <span class="card-go">${arrow}</span>
+  </a></li>`
     )
     .join('\n  ')}
-</ol>
-<div class="area-peek" aria-hidden="true" data-peek>${practice.map((p) => art(p.art)).join('')}</div>`;
+  <li data-rise><a class="card card-ask" href="/contact/"><span class="card-b"><b class="card-t">A matter that is <em>not listed?</em></b><span class="card-d">Write to the office with the order or notice and its date.</span></span><span class="card-go">${arrow}</span></a></li>
+</ul>`;
 
 const forumList = () => `
 <ol class="forums">
@@ -177,9 +197,10 @@ const forumList = () => `
 /* ---------- pages ---------- */
 const home = () =>
   page(
-    { id: 'home', path: '/', title: `${site.name} | ${site.role}, ${site.court}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}. Constitutional, criminal, commercial and civil litigation.` },
+    { id: 'home', path: '/', title: `${site.name} | ${site.role}, ${site.court}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}. Constitutional, criminal, commercial, civil, family, property and tax matters.` },
     `
 <section class="hero ink" data-hero>
+  <div class="hero-photo" aria-hidden="true">${img('supreme-court', { eager: true, pos: '62% 40%', attr: 'data-hero-photo' })}</div>
   <div class="hero-ribbon" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><path data-ribbon d="M-40 640C200 520 330 820 620 690S930 300 1180 420s220 300 320 250"/></svg></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
@@ -203,9 +224,15 @@ const home = () =>
 </section>
 
 <section class="statement">
-  <div class="wrap">
-    ${tag(1, 'Approach')}
-    <p class="statement-text" data-scrub>${esc(statement)}</p>
+  <div class="wrap statement-grid">
+    <div>
+      ${tag(1, 'Approach')}
+      <p class="statement-text" data-scrub>${esc(statement)}</p>
+    </div>
+    <figure class="statement-fig">
+      <div class="ph" data-reveal>${img('preamble', { sizes: '(max-width: 1000px) 70vw, 30vw', pos: '50% 0%', alt: 'The Preamble page of the Constitution of India', attr: 'data-parallax' })}</div>
+      <figcaption>The Constitution of India <i>·</i> Preamble</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -213,9 +240,9 @@ const home = () =>
   <div class="wrap">
     <header class="sec-head">
       ${tag(2, 'Practice')}
-      <h2 data-split>Four fields of law,<br><em>one standard of work.</em></h2>
+      <h2 data-split>${cap(count)} fields of law,<br><em>one standard of work.</em></h2>
     </header>
-    ${areaRows()}
+    ${areaShow()}
   </div>
 </section>
 
@@ -273,7 +300,7 @@ ${cta()}`
 const profilePage = () =>
   page(
     { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, enrolled with the Bar Council of Delhi in ${site.since} and in independent practice in ${site.city}.` },
-    `${phero({ n: 'A', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
+    `${phero({ n: 'A', photo: 'preamble', pos: '50% 12%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
 
 <section class="bio">
   <div class="wrap bio-grid">
@@ -336,12 +363,12 @@ ${cta()}`
 const practiceIndex = () =>
   page(
     { id: 'practice', path: '/practice/', title: `Practice | ${site.name}`, description: `Practice areas of ${site.name}, ${site.role}: ${practice.map((p) => p.title).join(', ')}.` },
-    `${phero({ n: '§', crumbs: [{ label: 'Home', href: '/' }, { label: 'Practice' }], title: `The practice, <em>in four fields.</em>`, lead: 'Litigation across every jurisdiction of the Supreme Court of India, and before the High Courts and the District Courts.' })}
+    `${phero({ n: '§', photo: 'supreme-court', pos: '50% 35%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Practice' }], title: `The practice, <em>in ${count} fields.</em>`, lead: 'Litigation across every jurisdiction of the Supreme Court of India, and before the High Courts and the District Courts.' })}
 
 <section class="practice-sec practice-page">
   <div class="wrap">
     ${tag(1, 'Fields of law')}
-    ${areaRows()}
+    ${areaCards()}
   </div>
 </section>
 
@@ -375,14 +402,14 @@ const practicePage = (p, i) => {
   const last = words.pop();
   return page(
     { id: 'area', path: `/practice/${p.slug}/`, title: `${p.title} | ${site.name}, ${site.role}`, description: p.short },
-    `${phero({ n: pad(i + 1), crumbs: [{ label: 'Home', href: '/' }, { label: 'Practice', href: '/practice/' }, { label: `${pad(i + 1)} of ${pad(practice.length)}` }], title: `${esc(words.join(' '))} <em>${esc(last)}</em>`, lead: p.short })}
+    `${phero({ n: pad(i + 1), photo: p.img, pos: p.pos, crumbs: [{ label: 'Home', href: '/' }, { label: 'Practice', href: '/practice/' }, { label: `${pad(i + 1)} of ${pad(practice.length)}` }], title: `${esc(words.join(' '))} <em>${esc(last)}</em>`, lead: p.short })}
 
 <section class="area">
   <div class="wrap area-grid">
     <div class="area-side">
       ${tag(1, 'Scope')}
       <p class="area-intro" data-rise>${esc(p.intro)}</p>
-      <div class="area-fig" data-rise>${art(p.art, 'area-fig-art')}</div>
+      <figure class="area-fig"><div class="ph" data-reveal>${img(p.img, { sizes: '(max-width: 1000px) 100vw, 40vw', pos: p.pos, attr: 'data-parallax' })}</div></figure>
       <div class="area-laws" data-rise><p>Law most often in play</p><ul>${p.laws.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>
     </div>
     <ol class="area-points">
@@ -404,6 +431,7 @@ const practicePage = (p, i) => {
 </section>
 
 <a class="next" href="/practice/${next.slug}/">
+  <span class="next-photo" aria-hidden="true">${img(next.img, { sizes: '100vw', pos: next.pos })}</span>
   <div class="wrap"><p class="next-k">Next field</p><p class="next-t">${esc(next.title)} ${arrow}</p></div>
 </a>
 ${cta()}`
@@ -413,7 +441,7 @@ ${cta()}`
 const contact = () =>
   page(
     { id: 'contact', path: '/contact/', title: `Contact | ${site.name}, ${site.role}`, description: `Contact the office of ${site.name}, ${site.role}, ${site.city}. Phone ${site.phone}.` },
-    `${phero({ n: '@', crumbs: [{ label: 'Home', href: '/' }, { label: 'Contact' }], title: `Write to <em>the office.</em>`, lead: `The office is open ${site.hours}.` })}
+    `${phero({ n: '@', photo: 'civil', pos: '50% 60%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Contact' }], title: `Write to <em>the office.</em>`, lead: `The office is open ${site.hours}.` })}
 
 <section class="contact">
   <div class="wrap contact-grid">

@@ -255,6 +255,59 @@ function hero(ready) {
   gsap.to('.hero-copy', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
 }
 
+/* ---------- photographs: uncovered as they arrive, drifting as they pass ---------- */
+function photos(ready) {
+  $$('[data-reveal]').forEach((box) => {
+    const pic = $('img', box);
+    gsap.set(pic, { scale: 1.3 });
+    ScrollTrigger.create({
+      trigger: box,
+      start: 'top 85%',
+      once: true,
+      onEnter: () => {
+        gsap.to(box, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' });
+        gsap.to(pic, { scale: 1.12, duration: 2, ease: 'expo.out' });
+      },
+    });
+  });
+  $$('[data-parallax]').forEach((pic) => gsap.fromTo(pic, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: pic.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  $$('[data-phero-photo], [data-hero-photo]').forEach((pic) => {
+    gsap.set(pic, { scale: 1.22, opacity: 0 });
+    ready.then(() => gsap.to(pic, { scale: 1.04, opacity: 1, duration: 2.6, ease: 'power3.out' }));
+    gsap.to(pic.parentElement, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: pic.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
+  });
+
+  // The fields of law: the photograph beside the list changes with the row under the pointer, or the row in view.
+  const show = $('[data-show]');
+  if (!show) return;
+  const pics = $$('[data-show-img]', show);
+  const n = $('[data-show-n]', show);
+  const c = $('[data-show-c]', show);
+  const t = $('[data-show-t]', show);
+  const rows = $$('[data-area]', show);
+  let on = 0;
+  let z = 2;
+  const go = (i) => {
+    if (i === on) return;
+    const down = i > on;
+    on = i;
+    rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
+    const pic = pics[i];
+    pic.style.zIndex = ++z;
+    gsap.fromTo(pic, { clipPath: down ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', scale: 1.25 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1, ease: 'expo.out', overwrite: true });
+    const label = String(i + 1).padStart(2, '0');
+    n.textContent = c.textContent = label;
+    t.textContent = rows[i].querySelector('.area-t').textContent;
+    gsap.fromTo([n, t], { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.05, overwrite: true });
+  };
+  rows[0].classList.add('is-on');
+  rows.forEach((r, i) => {
+    r.addEventListener('pointerenter', () => go(i));
+    r.addEventListener('focus', () => go(i));
+    ScrollTrigger.create({ trigger: r, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => st.isActive && go(i) });
+  });
+}
+
 /* ---------- bands of moving words ---------- */
 function marquees() {
   $$('[data-marquee]').forEach((track) => {
@@ -298,22 +351,6 @@ function pointer() {
     cy(e.clientY);
     cur.classList.toggle('is-link', !!e.target.closest?.('a, button, summary, input, select, textarea'));
   });
-
-  const peek = $('[data-peek]');
-  if (peek) {
-    const arts = $$('.art', peek);
-    const px = gsap.quickTo(peek, 'x', { duration: 0.6, ease: 'power3' });
-    const py = gsap.quickTo(peek, 'y', { duration: 0.6, ease: 'power3' });
-    $$('[data-area]').forEach((a) => {
-      a.addEventListener('pointerenter', () => {
-        arts.forEach((s, i) => s.classList.toggle('is-on', i === +a.dataset.area));
-        gsap.to(peek, { opacity: 1, scale: 1, duration: 0.6, overwrite: 'auto' });
-        gsap.fromTo($$('*', arts[+a.dataset.area]), { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.1, ease: 'power2.out', stagger: 0.05, overwrite: true });
-      });
-      a.addEventListener('pointermove', (e) => (px(e.clientX), py(e.clientY)));
-      a.addEventListener('pointerleave', () => gsap.to(peek, { opacity: 0, scale: 0.4, duration: 0.45, overwrite: 'auto' }));
-    });
-  }
 
   $$('[data-magnet]').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
@@ -404,6 +441,7 @@ async function boot() {
     juris(); // the held section is set up before the triggers below it
     hero(ready);
     reveals(ready);
+    photos(ready);
     marquees();
     pointer();
   } else {
