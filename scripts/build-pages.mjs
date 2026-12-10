@@ -19,6 +19,47 @@ const img = (name, { cls = '', sizes = '100vw', pos = '', eager = false, alt = '
   `<img${cls ? ` class="${cls}"` : ''} src="/images/${name}-lg.webp" ${one ? '' : `srcset="/images/${name}-sm.webp 800w, /images/${name}-lg.webp 1600w" sizes="${sizes}"`} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}${attr ? ` ${attr}` : ''}>`;
 const tag = (n, label) => `<p class="tag" data-rise><span>${pad(n)}</span><i></i>${esc(label)}</p>`;
 
+// Legal procedures are written as proper nouns across the site (Bail, Appeal, Writ Petition...).
+// Longest phrase first, so "Special Leave Petition" wins over "Petition".
+const CHANGED = new Set();
+const PROCEDURES = [
+  'special leave petitions', 'special leave petition', 'special leave to appeal', 'special leave', 'civil appeals', 'criminal appeals', 'statutory appeals', 'tax appeals', 'first and second appeals', 'appeals', 'appeal',
+  'transfer petitions', 'transfer petition', 'review petitions', 'review petition', 'curative petitions', 'curative petition', 'contempt petitions', 'writ petitions', 'writ petition', 'writs', 'writ',
+  'public interest litigation', 'commercial litigation', 'civil litigation', 'litigation', 'petitions', 'petition', 'commercial suits', 'suits', 'suit',
+  'anticipatory bail', 'regular bail', 'bail', 'quashing', 'trials', 'trial', 'conviction', 'acquittal', 'sentence', 'pleadings', 'pleading', 'hearing', 'review', 'contempt', 'execution', 'limitation',
+  'arbitration', 'mediation', 'injunction', 'specific performance', 'partition', 'interim relief', 'interim maintenance', 'maintenance', 'alimony', 'custody', 'guardianship', 'divorce', 'judicial separation', 'mutual consent', 'domestic violence',
+  'service matters', 'notices', 'notice', 'assessments', 'assessment', 'reassessment', 'disciplinary inquiries', 'legal notice',
+  'enforcement', 'registration', 'oppositions', 'opposition', 'objections', 'complaints', 'complaint', 'defence', 'prosecution', 'representation', 'settlement', 'dismissal', 'retrenchment', 'termination', 'filing', 'drafting', 'applications', 'application', 'transfer', 'infringement', 'passing off',
+].sort((a, b) => b.length - a.length);
+const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
+const proper = (m) => m.replace(/[A-Za-z]+/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)));
+const PROC_RE = new RegExp(String.raw`(?<![\w-])(` + PROCEDURES.map((x) => x.replace(/ /g, String.raw`\s+`)).join('|') + String.raw`)(?![\w-])`, 'gi');
+// Visible text in <body> only: never tags, attributes, scripts or SVG. Text wrapped in V(...) is left as written.
+const V = (html) => `<!--v-->${html}<!--/v-->`;
+function capitaliseProcedures(html) {
+  const at = html.indexOf('<body');
+  let skip = 0;
+  const body = html
+    .slice(at)
+    .split(/(<!--v-->[\s\S]*?<!--\/v-->)/)
+    .map((chunk) =>
+      chunk.startsWith('<!--v-->')
+        ? chunk.slice(8, -9)
+        : chunk
+            .split(/(<[^>]+>)/)
+            .map((part) => {
+              if (part.startsWith('<')) {
+                if (/^<(script|style|svg)\b/i.test(part) && !part.endsWith('/>')) skip++;
+                else if (/^<\/(script|style|svg)>/i.test(part)) skip = Math.max(0, skip - 1);
+                return part;
+              }
+              return skip ? part : part.replace(PROC_RE, (m) => { const r = proper(m); if (r !== m) CHANGED.add(`${m} > ${r}`); return r; });
+            })
+            .join('')
+    );
+  return html.slice(0, at) + body.join('');
+}
+
 /* ---------- the logo (drawn by scripts/make-logo.py) ---------- */
 const sprite = `<svg class="sprite" width="0" height="0" aria-hidden="true"><defs><symbol id="mk" viewBox="${MARK_VIEWBOX}"><path d="${MARK}"/><path class="mk-pans" d="${PARTS.pans}"/></symbol></defs></svg>`;
 const mark = (cls = '') => `<svg class="mk ${cls}" viewBox="${MARK_VIEWBOX}" aria-hidden="true"><use href="#mk"/></svg>`;
@@ -121,7 +162,7 @@ const footer = () => `
   </div>
 </div>`;
 
-const page = (meta, body) => `${head(meta)}
+const page = (meta, body) => capitaliseProcedures(`${head(meta)}
 <body data-page="${meta.id}">
 ${header(meta.path)}
 <main id="main">
@@ -132,7 +173,7 @@ ${footer()}
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
-`;
+`);
 
 const phero = ({ crumbs, title, lead, n, photo, pos }) => `
 <section class="phero ink${photo ? ' has-photo' : ''}">
@@ -544,3 +585,4 @@ writeFileSync(
 );
 writeFileSync(join(ROOT, 'public', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
 console.log(`Wrote ${out.length} pages`);
+if (process.env.SHOW_CAPS) console.log([...CHANGED].sort().join('\n'));
