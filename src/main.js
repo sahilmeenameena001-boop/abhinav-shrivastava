@@ -5,7 +5,7 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import Lenis from 'lenis';
 import { site } from './content.mjs';
-import { MORPH, MORPH_BRAND } from './morph.js';
+import { MORPH } from './morph.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin);
 gsap.defaults({ ease: 'expo.out', duration: 1.1 });
@@ -21,10 +21,8 @@ const session = (k, v) => {
     v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v);
   } catch {}
 };
-// The mark and the name with matching points (precomputed), so the morph starts without a pause.
-const toName = { shape: MORPH[1], precompile: MORPH };
-const toBrandName = { shape: MORPH_BRAND[1], precompile: MORPH_BRAND };
-const MARK_SHIFT = -39.2; // percent: as the mark, the header logo slides left to where the name begins
+// The emblem and the monogram with matching points (precomputed), so the morph starts without a pause.
+const toMono = { shape: MORPH[1], precompile: MORPH };
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
@@ -60,13 +58,14 @@ function intro() {
   }
   root.classList.remove('arriving');
   return new Promise((done) => {
-    // The mark arrives, then becomes the name: one shape morphing from the balance to the lettering.
+    // The emblem arrives, then becomes the monogram: one shape morphing from the arch and gavel into the letters.
     const shape = $('[data-morph-in]', loader);
     gsap
       .timeline()
       .from(shape, { opacity: 0, scale: 0.8, transformOrigin: '50% 50%', duration: 1 })
       .to('.loader-line', { scaleX: 1, duration: 1.4, ease: 'power2.inOut' }, 0.2)
-      .to(shape, { morphSVG: toName, duration: 1.5, ease: 'expo.inOut' }, '-=0.35')
+      .to(shape, { morphSVG: toMono, duration: 1.6, ease: 'expo.inOut' }, '-=0.35')
+      .from($$('.loader-name > *', loader), { opacity: 0, y: 14, duration: 0.8, stagger: 0.1 }, '-=0.9')
       .from('.loader-role', { opacity: 0, y: 12, duration: 0.7 }, '-=0.5')
       .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut', onStart: () => setTimeout(done, 380), onComplete: () => (loader.remove(), root.classList.remove('first')) }, '+=0.5');
   });
@@ -119,36 +118,30 @@ function header() {
   $('[data-to-top]')?.addEventListener('click', () => (lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0 })));
 }
 
-/* ---------- the logo in the header: the mark becomes the name at the top of a page, and the mark again once you scroll ---------- */
+/* ---------- the logo in the header: the emblem at the top of a page, the monogram once you scroll, and the other one on hover ---------- */
 function brand(ready) {
   $$('[data-brand]').forEach((link) => {
     const shape = $('[data-morph-brand]', link);
-    const svg = shape.ownerSVGElement;
-    if (reduced) {
-      shape.setAttribute('d', MORPH_BRAND[1]);
-      return;
-    }
-    const morph = gsap.to(shape, { morphSVG: toBrandName, duration: 1, ease: 'none', paused: true }); // progress 0 = mark, 1 = name
-    gsap.set(svg, { x: 0, xPercent: MARK_SHIFT }); // x: 0 clears the same shift set in CSS for the first paint
+    if (reduced) return;
+    const morph = gsap.to(shape, { morphSVG: toMono, duration: 1, ease: 'none', paused: true }); // progress 0 = emblem, 1 = monogram
     let scrolled = scrollY > 140;
     let hover = false;
     let shown = null;
-    const show = (name, delay = 0) => {
-      if (name === shown) return;
-      shown = name;
-      gsap.to(morph, { progress: name ? 1 : 0, duration: 1.2, ease: 'expo.inOut', delay, overwrite: true });
-      gsap.to(svg, { xPercent: name ? 0 : MARK_SHIFT, duration: 1.2, ease: 'expo.inOut', delay, overwrite: true });
+    const show = (mono, delay = 0) => {
+      if (mono === shown) return;
+      shown = mono;
+      gsap.to(morph, { progress: mono ? 1 : 0, duration: 1.2, ease: 'expo.inOut', delay, overwrite: true });
     };
-    const sync = (delay) => show(hover ? scrolled : !scrolled, delay);
+    const sync = (delay) => show(hover ? !scrolled : scrolled, delay);
     ready.then(() => sync(0.5));
     ScrollTrigger.create({ start: 140, end: 'max', onToggle: (st) => ((scrolled = st.isActive), shown !== null && sync()) });
     link.addEventListener('mouseenter', () => ((hover = true), sync()));
     link.addEventListener('mouseleave', () => ((hover = false), sync()));
   });
-  // In the footer the name turns into the mark and back while it is on screen.
+  // In the footer the monogram turns into the emblem and back while it is on screen.
   if (reduced) return;
   $$('[data-morph-loop]').forEach((shape) => {
-    const morph = gsap.to(shape, { morphSVG: toName, duration: 1, ease: 'none', paused: true }).progress(1);
+    const morph = gsap.to(shape, { morphSVG: toMono, duration: 1, ease: 'none', paused: true }).progress(1);
     const tl = gsap
       .timeline({ repeat: -1, paused: true })
       .to(morph, { progress: 0, duration: 1.4, ease: 'expo.inOut' }, '+=1.4')
@@ -199,34 +192,43 @@ function hero(ready) {
   const el = $('[data-hero]');
   if (!el) return;
   const svg = $('[data-balance]', el);
-  const arm = $('[data-b-arm]', svg);
-  const pans = $$('[data-b-pan]', svg);
-  const letter = $('[data-b-letter]', svg);
+  const arch = $('[data-b-arch]', svg);
+  const column = $('[data-b-column]', svg);
+  const gavel = $('[data-b-gavel]', svg);
   const rings = $$('[data-draw]', svg);
   const ribbon = $('[data-ribbon]', el);
-  gsap.set(arm, { svgOrigin: '50 51.1' });
-  gsap.set([letter, arm], { opacity: 0 });
+  gsap.set(gavel, { svgOrigin: '12.3 44.8' }); // the end of the handle, in the drawing's outer coordinates: the gavel swings from there
+  gsap.set([arch, column, gavel], { opacity: 0 });
   gsap.set(rings, { drawSVG: '0%' });
   gsap.set(ribbon, { drawSVG: '0%' });
   gsap.set('[data-spin]', { opacity: 0 });
 
-  // The beam tilts and the pans hang true: the tilt follows the pointer, and sways gently on its own.
-  const tilt = { a: 0 };
-  const apply = () => {
-    gsap.set(arm, { rotation: tilt.a });
-    gsap.set(pans, { rotation: -tilt.a });
-  };
+  // The gavel lifts and comes down on the column; the column gives a little under the blow.
+  const strike = () =>
+    gsap
+      .timeline()
+      .to(gavel, { rotation: -20, duration: 0.9, ease: 'power2.out' })
+      .to(gavel, { rotation: 7, duration: 0.22, ease: 'power3.in' })
+      .to(column, { y: 1.4, duration: 0.08, ease: 'power1.out' })
+      .to(svg, { scale: 1.015, duration: 0.08, transformOrigin: '50% 50%' }, '<')
+      .to(column, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' })
+      .to(svg, { scale: 1, duration: 0.6 }, '<')
+      .to(gavel, { rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' }, '<');
   let idle = null;
-  const sway = () => (idle = gsap.to(tilt, { a: 5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, onUpdate: apply }));
+  const beat = () => (idle = gsap.delayedCall(4.5, () => (strike(), beat())));
 
   ready.then(() => {
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({ onComplete: beat });
     tl.to($$('.hero-title .ln > span', el), { y: 0, duration: 1.4, stagger: 0.12 }, 0)
       .to($$('[data-hero-fade]', el), { opacity: 1, duration: 1.2, stagger: 0.1 }, 0.45)
       .to(rings, { drawSVG: '100%', duration: 2, ease: 'power2.inOut', stagger: 0.2 }, 0.1)
-      .fromTo(letter, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.2 }, 0.35)
-      .fromTo(arm, { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0.7)
-      .fromTo(tilt, { a: -16 }, { a: 0, duration: 2.4, ease: 'elastic.out(1, 0.35)', onUpdate: apply, onComplete: sway }, 0.7)
+      .fromTo(arch, { opacity: 0, scale: 0.92, transformOrigin: '50% 100%' }, { opacity: 1, scale: 1, duration: 1.3 }, 0.3)
+      .fromTo(column, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2 }, 0.55)
+      .fromTo(gavel, { opacity: 0, rotation: -38 }, { opacity: 1, rotation: -20, duration: 0.8 }, 0.9)
+      .to(gavel, { rotation: 7, duration: 0.22, ease: 'power3.in' }, 1.75)
+      .to(column, { y: 1.4, duration: 0.08 }, 1.97)
+      .to(column, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' }, 2.05)
+      .to(gavel, { rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' }, 2.05)
       .to('[data-spin]', { opacity: 1, duration: 1.4 }, 0.9)
       .to(ribbon, { drawSVG: '100%', duration: 2.6, ease: 'power2.inOut' }, 0.3);
   });
@@ -236,19 +238,15 @@ function hero(ready) {
   gsap.ticker.add(() => spin.timeScale(1 + Math.min(Math.abs(velocity) / 6, 8)));
 
   if (fine) {
+    // The drawing leans towards the pointer, and a click on it brings the gavel down.
     el.addEventListener('pointermove', (e) => {
-      idle?.kill();
-      idle = null;
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(tilt, { a: x * 16, duration: 1.4, ease: 'power3.out', onUpdate: apply, overwrite: true });
       gsap.to(svg, { x: x * 22, y: y * 16, duration: 1.4, ease: 'power3.out', overwrite: 'auto' });
     });
-    el.addEventListener('pointerleave', () => {
-      gsap.to(tilt, { a: 0, duration: 1.6, ease: 'elastic.out(1, 0.4)', onUpdate: apply, overwrite: true, onComplete: sway });
-      gsap.to(svg, { x: 0, y: 0, duration: 1.4, overwrite: 'auto' });
-    });
+    el.addEventListener('pointerleave', () => gsap.to(svg, { x: 0, y: 0, duration: 1.4, overwrite: 'auto' }));
+    svg.addEventListener('click', () => (idle?.kill(), strike(), beat()));
   }
   // As the opening screen leaves, the drawing sinks and the copy rises at different speeds.
   gsap.to('.hero-art', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });

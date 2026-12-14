@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, milestones, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits, events } from '../src/content.mjs';
-import { MARK, MARK_VIEWBOX, PARTS, NAME, NAME_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME, BRAND_VIEWBOX, BRAND_MARK } from '../src/marks.js';
+import { MARK_VIEWBOX, EMBLEM, PARTS, MONO } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const YEAR = new Date().getFullYear();
@@ -64,25 +64,26 @@ function capitaliseProcedures(html) {
   return html.slice(0, at) + body.join('');
 }
 
-/* ---------- the logo (drawn by scripts/make-logo.py) ---------- */
-const sprite = `<svg class="sprite" width="0" height="0" aria-hidden="true"><defs><symbol id="mk" viewBox="${MARK_VIEWBOX}"><path d="${MARK}"/><path class="mk-pans" d="${PARTS.pans}"/></symbol></defs></svg>`;
+/* ---------- the logo (the client's two marks, read by scripts/make-logo.py) ---------- */
+// The monogram is the small mark used across the pages.
+const sprite = `<svg class="sprite" width="0" height="0" aria-hidden="true"><defs><symbol id="mk" viewBox="${MARK_VIEWBOX}"><path d="${MONO}"/></symbol></defs></svg>`;
 const mark = (cls = '') => `<svg class="mk ${cls}" viewBox="${MARK_VIEWBOX}" aria-hidden="true"><use href="#mk"/></svg>`;
-const wordmark = (cls = '') => `<svg class="wm ${cls}" viewBox="${NAME_VIEWBOX}" aria-hidden="true">${NAME.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
-// One path that morphs between the mark and the name (see src/main.js).
-const stage = (cls, start, attr) => `<svg class="stage ${cls}" viewBox="${STAGE_VIEWBOX}" role="img" aria-label="${esc(site.name)}"><path ${attr} d="${start === 'mark' ? STAGE_MARK : STAGE_NAME}"/></svg>`;
+// One path that morphs between the emblem (arch, gavel and column) and the monogram (see src/main.js).
+const stage = (cls, start, attr) => `<svg class="stage ${cls}" viewBox="${MARK_VIEWBOX}" aria-hidden="true"><path ${attr} d="${start === 'emblem' ? EMBLEM : MONO}"/></svg>`;
+// The name set beside or under the mark, as in the logo files.
+const lettering = (cls = '') => `<span class="lettering ${cls}"><small>Chambers of</small><b>${esc(site.name)}</b></span>`;
 
-// The mark at full size for the opening screen: each part is its own element so the balance can move.
+// The emblem at full size for the opening screen: the gavel is its own element so it can strike.
 const balance = () => `
 <svg class="balance" viewBox="-60 -60 220 220" aria-hidden="true" data-balance>
   <defs><path id="ring-path" d="M50 -46a96 96 0 1 1 -0.01 0"/></defs>
   <circle class="b-ring" cx="50" cy="50" r="104" data-draw/>
   <circle class="b-ring b-ring-2" cx="50" cy="50" r="86" data-draw/>
   <g class="b-text" data-spin><text><textPath href="#ring-path" startOffset="0">${esc(site.role.toUpperCase())} · ${esc(site.court.toUpperCase())} · ${esc(site.city.toUpperCase())} · SINCE ${site.since} · </textPath></text></g>
-  <g class="b-letter" data-b-letter><path d="${PARTS.thin}"/><path d="${PARTS.thick}"/><path d="${PARTS.feet}"/><path d="${PARTS.pivot}"/></g>
-  <g class="b-arm" data-b-arm>
-    <path d="${PARTS.beam}"/>
-    <g class="b-pan" data-b-pan="l"><path d="M10.6 52H11.6V66H10.6Z"/><path class="b-bowl" d="M2.1 66L20.1 66A9 7.5 0 0 1 2.1 66Z"/></g>
-    <g class="b-pan" data-b-pan="r"><path d="M88.4 52H89.4V66H88.4Z"/><path class="b-bowl" d="M79.9 66L97.9 66A9 7.5 0 0 1 79.9 66Z"/></g>
+  <g transform="translate(50 50) scale(1.3) translate(-50 -50)">
+    <path class="b-arch" data-b-arch d="${PARTS.arch}"/>
+    <path class="b-column" data-b-column d="${PARTS.column}"/>
+    <path class="b-gavel" data-b-gavel d="${PARTS.gavel}"/>
   </g>
 </svg>`;
 
@@ -105,11 +106,11 @@ const head = ({ title, description, path }) => `<!doctype html>
 </head>`;
 
 const header = (path) => `${sprite}
-<div class="loader" aria-hidden="true"><div class="loader-in">${stage('loader-stage', 'mark', 'data-morph-in')}<i class="loader-line"></i><p class="loader-role">${esc(site.role)} <b>·</b> ${esc(site.court)}</p></div></div>
+<div class="loader" aria-hidden="true"><div class="loader-in">${stage('loader-stage', 'emblem', 'data-morph-in')}${lettering('loader-name')}<i class="loader-line"></i><p class="loader-role">${esc(site.role)} <b>·</b> ${esc(site.court)}</p></div></div>
 <div class="veil" aria-hidden="true">${mark('veil-mark')}</div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="header" data-header>
-  <a class="brand" href="/" aria-label="${esc(site.name)}, home" data-brand><svg class="stage brand-stage" viewBox="${BRAND_VIEWBOX}" role="img" aria-label="${esc(site.name)}"><path data-morph-brand d="${BRAND_MARK}"/></svg></a>
+  <a class="brand" href="/" aria-label="${esc(site.name)}, home" data-brand>${stage('brand-stage', 'emblem', 'data-morph-brand')}${lettering('brand-text')}</a>
   <nav class="nav" aria-label="Main">
     ${nav.map((n) => `<a href="${n.href}"${n.href === path || (n.href !== '/' && path.startsWith(n.href)) ? ' aria-current="page"' : ''}><span>${esc(n.label)}</span></a>`).join('')}
   </nav>
@@ -138,7 +139,7 @@ const footer = () => `
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
-        ${stage('footer-stage', 'name', 'data-morph-loop')}
+        <div class="footer-logo">${stage('footer-stage', 'mono', 'data-morph-loop')}${lettering('footer-name')}</div>
         <p>${esc(site.role)}<br>${esc(site.court)}</p>
       </div>
       <nav class="footer-col" aria-label="Footer"><p class="footer-h">Site</p>${nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('')}</nav>

@@ -1,22 +1,20 @@
-"""Draws the identity for Abhinav Shrivastava and writes it as SVG paths.
+"""Reads the client's two logo files and writes their shapes as SVG paths.
 
-The mark is an A whose crossbar is the beam of a balance, a pan hanging from each end.
-The lettering is Bodoni Moda (SIL Open Font Licence), read from node_modules/@fontsource.
+LOGO/as12.pdf   the emblem: an arch holding a gavel over a column
+LOGO/AS123.pdf  the monogram: the letters A and S joined by one stroke
 
-Usage (from the project root):  python -I scripts/make-logo.py     (needs: pip install fonttools brotli)
-Writes src/marks.js, public/logo/mark.svg and public/favicon.svg.
+Both are fitted into the same 100 x 100 box so one can morph into the other (see scripts/precompile-morph.mjs).
+
+Usage (from the project root):  python -I scripts/make-logo.py     (needs: pip install pymupdf)
+Writes src/marks.js, public/logo/*.svg and public/favicon.svg.
 """
 import sys
 from pathlib import Path
 
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
+import pymupdf
 
 ROOT = Path(sys.argv[0]).resolve().parent.parent
-FONT = TTFont(ROOT / 'node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-500-normal.woff2')
-GS, CMAP, UPM = FONT.getGlyphSet(), FONT.getBestCmap(), FONT['head'].unitsPerEm
-CAP = FONT['OS/2'].sCapHeight
+INK = (0.2627, 0.1725, 0.1961)  # the aubergine the marks are drawn in; lettering and background are other colours
 
 
 def fmt(v):
@@ -24,90 +22,84 @@ def fmt(v):
     return '0' if s in ('-0', '') else s
 
 
-def text(s, size, x=0.0, y=0.0, track=0.0):
-    """Returns (list of one path per letter, total width). y is the baseline."""
-    k = size / UPM
+def shapes(pdf):
+    """Every filled shape in the mark's colour, as a list of subpaths; a subpath is a list of ('M'|'L'|'C', points)."""
     out = []
-    for ch in s:
-        if ch == ' ':
-            x += size * 0.3 + track
+    for d in pymupdf.open(ROOT / 'LOGO' / pdf)[0].get_drawings():
+        if not d.get('fill') or max(abs(a - b) for a, b in zip(d['fill'], INK)) > 0.02:
             continue
-        name = CMAP[ord(ch)]
-        pen = SVGPathPen(GS, ntos=fmt)
-        GS[name].draw(TransformPen(pen, (k, 0, 0, -k, x, y)))
-        out.append(pen.getCommands())
-        x += GS[name].width * k + track
-    return out, x - track
+        subs, cur, last = [], None, None
+        for it in d['items']:
+            if it[0] == 're':
+                r = it[1]
+                subs.append([('M', [(r.x0, r.y0)]), ('L', [(r.x1, r.y0)]), ('L', [(r.x1, r.y1)]), ('L', [(r.x0, r.y1)])])
+                cur, last = None, None
+                continue
+            if it[0] == 'qu':
+                q = it[1]
+                subs.append([('M', [tuple(q.ul)]), ('L', [tuple(q.ur)]), ('L', [tuple(q.lr)]), ('L', [tuple(q.ll)])])
+                cur, last = None, None
+                continue
+            pts = [tuple(p) for p in it[1:]]
+            if cur is None or last is None or abs(pts[0][0] - last[0]) + abs(pts[0][1] - last[1]) > 0.01:
+                cur = [('M', [pts[0]])]
+                subs.append(cur)
+            cur.append(('L' if it[0] == 'l' else 'C', pts[1:]))
+            last = pts[-1]
+        out.append(subs)
+    return out
 
 
-def poly(*pts):
-    return 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in pts) + 'Z'
+def box(groups):
+    xs = [p[0] for g in groups for s in g for _, pts in s for p in pts]
+    ys = [p[1] for g in groups for s in g for _, pts in s for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
 
 
-def rect(x0, y0, x1, y1):
-    return poly((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+def fitter(groups, size=96.0):
+    """Returns a function that draws a shape scaled to fit a 100 x 100 box, centred."""
+    x0, y0, x1, y1 = box(groups)
+    k = size / max(x1 - x0, y1 - y0)
+    ox, oy = 50 - (x0 + x1) / 2 * k, 50 - (y0 + y1) / 2 * k
+
+    def d(subs):
+        o = []
+        for s in subs:
+            for cmd, pts in s:
+                o.append(cmd + ' '.join(f'{fmt(x * k + ox)} {fmt(y * k + oy)}' for x, y in pts))
+            o.append('Z')
+        return ''.join(o)
+
+    return d
 
 
-def circle(cx, cy, r):
-    return f'M{fmt(cx - r)} {fmt(cy)}A{fmt(r)} {fmt(r)} 0 1 0 {fmt(cx + r)} {fmt(cy)}A{fmt(r)} {fmt(r)} 0 1 0 {fmt(cx - r)} {fmt(cy)}Z'
+arch = shapes('as12.pdf')
+mono = shapes('AS123.pdf')
+if len(arch) != 9 or len(mono) != 2:
+    raise SystemExit(f'the logo files have changed: {len(arch)} and {len(mono)} shapes, expected 9 and 2')
+da, dm = fitter(arch), fitter(mono)
+PARTS = {
+    'arch': da(arch[0]),                              # the arched frame
+    'gavel': ''.join(da(s) for s in arch[1:5]),       # head, two bands and the handle
+    'column': ''.join(da(s) for s in arch[5:9]),      # abacus, capital with its scrolls, and the shaft
+}
+EMBLEM = ''.join(PARTS.values())
+MONO = ''.join(dm(s) for s in mono)
 
-
-def mark(s=1.0, ox=0.0, oy=0.0):
-    """The mark in a 100 x 100 box, scaled by s and moved by (ox, oy). Returns its pieces."""
-    P = lambda x, y: (ox + x * s, oy + y * s)
-    R = lambda x0, y0, x1, y1: poly(P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1))
-    C = lambda cx, cy, r: circle(ox + cx * s, oy + cy * s, r * s)
-    bowl = lambda cx: f'M{fmt(P(cx - 9, 66)[0])} {fmt(P(0, 66)[1])}L{fmt(P(cx + 9, 66)[0])} {fmt(P(0, 66)[1])}A{fmt(9 * s)} {fmt(7.5 * s)} 0 0 1 {fmt(P(cx - 9, 66)[0])} {fmt(P(0, 66)[1])}Z'
-    return {
-        'thin': poly(P(49.2, 15), P(51.4, 19.5), P(29.6, 86), P(27.2, 86)),          # the hairline leg of the A
-        'thick': poly(P(48.6, 15), P(53.6, 15), P(78.6, 86), P(68.4, 86)),           # the stem
-        'feet': R(20.5, 86, 36.5, 87.8) + R(61, 86, 86, 87.8),                       # serifs
-        'beam': R(11, 50.2, 89, 52),                                                # the crossbar that is a balance
-        'pivot': C(50, 9.5, 3.4),
-        'cords': R(10.6, 52, 11.6, 66) + R(88.4, 52, 89.4, 66),
-        'pans': bowl(11.1) + bowl(88.9),
-    }
-
-
-M = mark()
-MARK = ''.join(M.values())
-# Parts that move on their own in the hero drawing.
-PARTS = {k: v for k, v in M.items()}
-
-NAME, name_w = text('ABHINAV SHRIVASTAVA', 20, track=4.2)
-name_h = CAP * 20 / UPM
-NAME, _ = text('ABHINAV SHRIVASTAVA', 20, y=name_h, track=4.2)
-
-# The morph stage: the mark and the name in the same 600 x 200 box, each as one path.
-STAGE_MARK = ''.join(mark(1.84, 300 - 92, 8).values())
-k = 548 / name_w
-letters, w = text('ABHINAV SHRIVASTAVA', 20 * k, x=26, y=100 + name_h * k / 2, track=4.2 * k)
-STAGE_NAME = ''.join(letters)
-
-# The header version: a shallower box, so the name can be read at header size.
-BRAND_MARK = ''.join(mark(0.94, 300 - 47, 3).values())
-k2 = 560 / name_w
-letters2, _ = text('ABHINAV SHRIVASTAVA', 20 * k2, x=20, y=50 + name_h * k2 / 2, track=4.2 * k2)
-BRAND_NAME = ''.join(letters2)
-
-arr = lambda xs: '[\n' + ''.join(f"  '{x}',\n" for x in xs) + ']'
 obj = lambda d: '{\n' + ''.join(f"  {k}: '{v}',\n" for k, v in d.items()) + '}'
 (ROOT / 'src' / 'marks.js').write_text(
-    '// Generated by scripts/make-logo.py. Do not edit by hand.\n'
-    f"export const MARK_VIEWBOX = '0 0 100 100';\nexport const MARK = '{MARK}';\nexport const PARTS = {obj(PARTS)};\n"
-    f"export const NAME_VIEWBOX = '0 0 {fmt(name_w)} {fmt(name_h)}';\nexport const NAME = {arr(NAME)};\n"
-    f"export const STAGE_VIEWBOX = '0 0 600 200';\nexport const STAGE_MARK = '{STAGE_MARK}';\nexport const STAGE_NAME = '{STAGE_NAME}';\n"
-    f"export const BRAND_VIEWBOX = '0 0 600 100';\nexport const BRAND_MARK = '{BRAND_MARK}';\nexport const BRAND_NAME = '{BRAND_NAME}';\n",
+    '// Generated by scripts/make-logo.py from the client\'s logo files. Do not edit by hand.\n'
+    f"export const MARK_VIEWBOX = '0 0 100 100';\nexport const EMBLEM = '{EMBLEM}';\nexport const PARTS = {obj(PARTS)};\nexport const MONO = '{MONO}';\n",
     encoding='utf-8',
 )
-(ROOT / 'public' / 'logo').mkdir(parents=True, exist_ok=True)
-(ROOT / 'public' / 'logo' / 'mark.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#12100e" d="{MARK}"/></svg>\n')
-(ROOT / 'public' / 'logo' / 'lockup.svg').write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(name_w + 40)} 170"><rect width="100%" height="100%" fill="#f4efe6"/>'
-    f'<g transform="translate({fmt((name_w + 40) / 2 - 50)} 12)"><path fill="#12100e" d="{MARK}"/><path fill="#b8322a" d="{M["pans"]}"/></g>'
-    f'<g transform="translate(20 128)" fill="#12100e">{"".join(f"<path d=%s/>" % chr(34) + d + chr(34) if False else f"<path d={chr(34)}{d}{chr(34)}/>" for d in NAME)}</g></svg>\n'
-)
+logo = ROOT / 'public' / 'logo'
+logo.mkdir(parents=True, exist_ok=True)
+svg = lambda d, fill='#432c32': f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="{fill}" d="{d}"/></svg>\n'
+(logo / 'emblem.svg').write_text(svg(EMBLEM))
+(logo / 'monogram.svg').write_text(svg(MONO))
+for old in ('mark.svg', 'lockup.svg'):
+    (logo / old).unlink(missing_ok=True)
 (ROOT / 'public' / 'favicon.svg').write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -8 120 120"><rect x="-10" y="-8" width="120" height="120" rx="14" fill="#12100e"/><path fill="#f4efe6" d="{MARK}"/><path fill="#d2453a" d="{M["pans"]}"/></svg>\n'
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="16" fill="#12100e"/><path fill="#f4efe6" d="{MONO}"/></svg>\n'
 )
-print('mark', len(MARK), 'name letters', len(NAME), 'name box', fmt(name_w), fmt(name_h), 'stage', len(STAGE_MARK), len(STAGE_NAME))
+print('emblem', len(EMBLEM), 'monogram', len(MONO), 'boxes', [round(v) for v in box(arch)], [round(v) for v in box(mono)])

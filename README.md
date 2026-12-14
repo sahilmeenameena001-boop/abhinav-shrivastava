@@ -4,8 +4,8 @@ Website for Abhinav Shrivastava, Advocate-on-Record, Supreme Court of India. Bui
 
 - `src/content.mjs` holds all copy. Facts come from his earlier site (abhinavshrivastava.com), reworded.
 - `scripts/build-pages.mjs` generates every HTML page from it (`npm run pages`; runs before `dev` and `build`).
-- `scripts/make-logo.py` draws the logo (an A whose crossbar is a balance) and the lettering into `src/marks.js` (`npm run logo`).
-- `scripts/precompile-morph.mjs` precomputes the mark-to-name morph into `src/morph.js`. Run it after changing the logo, with `npm run dev` running.
+- `scripts/make-logo.py` reads the client's two logo files (`LOGO/as12.pdf`, the arch-and-gavel emblem, and `LOGO/AS123.pdf`, the AS monogram; the folder is not in git) into `src/marks.js` (`npm run logo`, needs `pip install pymupdf`).
+- `scripts/precompile-morph.mjs` precomputes the emblem-to-monogram morph into `src/morph.js`. Run it after changing the logo, with `npm run dev` running.
 - `scripts/process-photos.py` enlarges and cleans his own photographs from `PHOTO/old-site` (kept out of git) into `public/images`.
 - `npm run dev` (port 5193), `npm run build`, `npm run preview` (port 4194).
 
