@@ -1,7 +1,7 @@
 // Generates every HTML page from src/content.mjs. Run: npm run pages
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, education, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits, events } from '../src/content.mjs';
+import { site, nav, hero, statement, practice, jurisdictions, forums, forumsNote, profile, glance, milestones, memberships, recognition, seniors, figures, method, faqs, declaration, disclaimer, credits, events } from '../src/content.mjs';
 import { MARK, MARK_VIEWBOX, PARTS, NAME, NAME_VIEWBOX, STAGE_VIEWBOX, STAGE_MARK, STAGE_NAME, BRAND_VIEWBOX, BRAND_MARK } from '../src/marks.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -260,7 +260,7 @@ const home = () =>
     <div class="hero-art">${balance()}</div>
   </div>
   <div class="wrap hero-foot" data-hero-fade>
-    <span>In practice since ${site.since}</span><span>${esc(site.city)}</span><span>Bar Council of Delhi · ${esc(site.enrolment)}</span><span class="hero-scroll">Scroll<i></i></span>
+    <span>In practice since ${site.since}</span><span>${esc(site.city)}</span><span>${esc(site.court)}</span><span class="hero-scroll">Scroll<i></i></span>
   </div>
 </section>
 
@@ -352,7 +352,7 @@ ${cta()}`
 
 const profilePage = () =>
   page(
-    { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, enrolled with the Bar Council of Delhi in ${site.since} and in independent practice in ${site.city}.` },
+    { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}.` },
     `${phero({ n: 'A', photo: 'library', pos: '50% 40%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
 
 <section class="bio">
@@ -389,11 +389,11 @@ const profilePage = () =>
 <section class="edu">
   <div class="wrap">
     <header class="sec-head">
-      ${tag(4, 'Education')}
-      <h2 data-split>Pune, then <em>Bengaluru.</em></h2>
+      ${tag(4, 'Milestones')}
+      <h2 data-split>Since 2011,<br><em>on his own account.</em></h2>
     </header>
     <ol class="edu-list" data-edu>
-      ${education.map(([k, t, d], i) => `<li data-rise><span class="edu-k">${pad(i + 1)} · ${esc(k)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
+      ${milestones.map(([k, t, d]) => `<li data-rise><span class="edu-k">${esc(k)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
     </ol>
   </div>
 </section>

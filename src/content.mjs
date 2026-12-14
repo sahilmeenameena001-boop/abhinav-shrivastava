@@ -10,7 +10,6 @@ export const site = {
   city: 'New Delhi',
   url: 'https://abhinavshrivastava.com',
   since: 2011,
-  enrolment: 'D/817/11',
   phone: '+91 97177 63822',
   landline: '011 3573 6719',
   email: 'office.shrivastava@gmail.com',
@@ -254,25 +253,28 @@ export const forumsNote = 'He also appears before appellate tribunals, commissio
 export const profile = {
   lead: 'Abhinav Shrivastava is an Advocate-on-Record of the Supreme Court of India. He practises on his own in New Delhi: he runs no law firm and is not a partner in any firm or chamber.',
   body: [
-    'He enrolled with the Bar Council of Delhi in 2011 (No. D/817/11) and began independent practice the same year, at the age of 25. Since then he has appeared in criminal, civil and commercial cases before the Supreme Court, which remains his principal court, and before the High Courts, District Courts and tribunals in Delhi.',
+    'He began independent practice in 2011, at the age of 25, with no firm behind him, and has practised on his own ever since. In that time he has appeared in criminal, civil and commercial cases before the Supreme Court, which remains his principal court, and before the High Courts, District Courts and tribunals in Delhi.',
     'As an Advocate-on-Record he has briefed and worked alongside many Senior Advocates of the Supreme Court. In 2015 Bharat Heavy Electricals Limited, a Maharatna public sector company, nominated him as its counsel before the Supreme Court, the High Court at Delhi and the courts and tribunals of Delhi.',
-    'He is invited to speak at seminars and lecture series at law schools, among them Amity Law School, Gurugram, and Vishwakarma University, Pune.',
+    'In 2020 he was shortlisted for Advocate-on-Record of the Year at the BW Businessworld Global Legal Summit and Legal Leaders Awards.',
+    'Law schools invite him to speak to their students, among them Amity Law School, Gurugram, and Vishwakarma University, Pune, and he has sat on the finals bench of a national moot court competition.',
   ],
 };
 
 export const glance = [
   ['Role', 'Advocate-on-Record, Supreme Court of India'],
-  ['Enrolled', '2011 · Bar Council of Delhi, No. D/817/11'],
+  ['In practice', 'Since 2011'],
+  ['Nominated counsel', 'Bharat Heavy Electricals Limited, 2015'],
   ['Practice', 'Independent, sole practitioner'],
   ['Based in', 'New Delhi'],
   ['Courts', 'Supreme Court of India, High Court, District Courts'],
 ];
 
-export const education = [
-  ['Law', 'Bharati Vidyapeeth New Law College, Pune', 'Law degree, awarded first class with an A grade.'],
-  ['Diploma', 'ILS Law College, Pune', 'One-year diploma in Medical Jurisprudence and Forensic Sciences, first class.'],
-  ['Diploma', 'Bharati Vidyapeeth, Pune', 'Special diploma in corporate laws and cyber laws.'],
-  ['Master’s', 'National Law School of India University, Bengaluru', 'Master of Business Laws.'],
+// The profile's "Milestones" row. Every entry is a fact from his earlier site or from the event announcements.
+export const milestones = [
+  ['2011', 'Independent practice, at 25', 'He set up on his own in New Delhi in his first year at the Bar, and has stayed independent since.'],
+  ['2015', 'Nominated counsel for a Maharatna company', 'Bharat Heavy Electricals Limited nominated him as its counsel before the Supreme Court, the High Court at Delhi and the courts of Delhi.'],
+  ['2020', 'Shortlisted, Advocate-on-Record of the Year', 'At the BW Businessworld Global Legal Summit and Legal Leaders Awards.'],
+  ['2020', 'Speaker and moot judge', 'Five talks and sessions for law schools in one year, and a seat on the finals bench of a national moot.'],
 ];
 
 export const memberships = [
@@ -298,10 +300,10 @@ export const seniors = [
 ];
 
 export const figures = [
-  [2011, 'Year of enrolment and of independent practice', false],
+  [2011, 'Year he began independent practice, at the age of 25', false],
   [6, 'Jurisdictions of the Supreme Court covered by the practice', true],
   [6, 'Bar associations and councils of which he is a member', true],
-  [4, 'Qualifications in law, from Pune and Bengaluru', true],
+  [14, 'Senior Advocates named in the profile whom he has briefed', true],
 ];
 
 export const method = [
