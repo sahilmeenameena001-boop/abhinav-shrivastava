@@ -29,8 +29,12 @@ const PROCEDURES = [
   'anticipatory bail', 'regular bail', 'bail', 'quashing', 'trials', 'trial', 'conviction', 'acquittal', 'sentence', 'pleadings', 'pleading', 'hearing', 'review', 'contempt', 'execution', 'limitation',
   'arbitration', 'mediation', 'injunction', 'specific performance', 'partition', 'interim relief', 'interim maintenance', 'maintenance', 'alimony', 'custody', 'guardianship', 'divorce', 'judicial separation', 'mutual consent', 'domestic violence',
   'service matters', 'notices', 'notice', 'assessments', 'assessment', 'reassessment', 'disciplinary inquiries', 'legal notice',
+  'judgments', 'judgment', 'orders', 'order', 'decrees', 'decree', 'awards', 'award', 'proceedings', 'disputes', 'dispute', 'jurisdictions', 'jurisdiction', 'declaration', 'recovery', 'succession', 'possession', 'suspension',
+  'evidence', 'proof', 'admissibility', 'damages', 'remedies', 'insolvency', 'claims', 'claim', 'defences', 'challenges', 'challenge', 'reference', 'penalty', 'demand', 'refund', 'visitation', 'licensing',
   'enforcement', 'registration', 'oppositions', 'opposition', 'objections', 'complaints', 'complaint', 'defence', 'prosecution', 'representation', 'settlement', 'dismissal', 'retrenchment', 'termination', 'filing', 'drafting', 'applications', 'application', 'transfer', 'infringement', 'passing off',
 ].sort((a, b) => b.length - a.length);
+// Same spelling, not the procedure: "put in order", "want to challenge".
+const NOT_NOUN = [[/^orders?$/i, /\bin\s+$/i], [/^(challenge|claim|award|demand|order)$/i, /\bto\s+$/i]];
 const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
 const proper = (m) => m.replace(/[A-Za-z]+/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)));
 const PROC_RE = new RegExp(String.raw`(?<![\w-])(` + PROCEDURES.map((x) => x.replace(/ /g, String.raw`\s+`)).join('|') + String.raw`)(?![\w-])`, 'gi');
@@ -53,7 +57,7 @@ function capitaliseProcedures(html) {
                 else if (/^<\/(script|style|svg)>/i.test(part)) skip = Math.max(0, skip - 1);
                 return part;
               }
-              return skip ? part : part.replace(PROC_RE, (m) => { const r = proper(m); if (r !== m) CHANGED.add(`${m} > ${r}`); return r; });
+              return skip ? part : part.replace(PROC_RE, (m, _g, at, str) => { if (NOT_NOUN.some(([w, before]) => w.test(m) && before.test(str.slice(0, at)))) return m; const r = proper(m); if (r !== m) CHANGED.add(`${m} > ${r}`); return r; });
             })
             .join('')
     );
