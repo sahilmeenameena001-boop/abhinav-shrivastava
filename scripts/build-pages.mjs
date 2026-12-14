@@ -243,7 +243,7 @@ const forumList = () => `
 /* ---------- pages ---------- */
 const home = () =>
   page(
-    { id: 'home', path: '/', title: `${site.name} | ${site.role}, ${site.court}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}. Constitutional, criminal, commercial, civil, family, property and tax matters.` },
+    { id: 'home', path: '/', title: `${site.name} | ${site.role}, ${site.court}`, description: `${site.name} is an ${site.role} of the ${site.court}, in practice in ${site.city} since ${site.since}. Constitutional, criminal, commercial, civil, family, property and tax matters.` },
     `
 <section class="hero" data-hero>
   <div class="hero-ribbon" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><path data-ribbon d="M-40 640C200 520 330 820 620 690S930 300 1180 420s220 300 320 250"/></svg></div>
@@ -307,7 +307,7 @@ const home = () =>
   <div class="wrap about-grid">
     <div class="about-copy">
       ${tag(4, 'The advocate')}
-      <h2 data-split>Independent counsel,<br><em>on the record.</em></h2>
+      <h2 data-split>Counsel in New Delhi,<br><em>on the record.</em></h2>
       <p data-rise>${esc(profile.lead)}</p>
       <p data-rise>${esc(profile.body[1])}</p>
       <div data-rise>${btn('Read the profile', '/profile/', 'btn-dark')}</div>
@@ -352,8 +352,8 @@ ${cta()}`
 
 const profilePage = () =>
   page(
-    { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}.` },
-    `${phero({ n: 'A', photo: 'library', pos: '50% 40%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In independent practice in ${site.city} since ${site.since}.` })}
+    { id: 'profile', path: '/profile/', title: `Profile | ${site.name}, ${site.role}`, description: `${site.name} is an ${site.role} of the ${site.court}, in practice in ${site.city} since ${site.since}.` },
+    `${phero({ n: 'A', photo: 'library', pos: '50% 40%', crumbs: [{ label: 'Home', href: '/' }, { label: 'Profile' }], title: `Counsel, <em>on the record.</em>`, lead: `${site.role} of the ${site.court}. In practice in ${site.city} since ${site.since}.` })}
 
 <section class="bio">
   <div class="wrap bio-grid">
@@ -374,7 +374,7 @@ const profilePage = () =>
     <header class="sec-head">
       ${tag(2, 'The office')}
       <h2 data-split>One counsel,<br><em>and the office behind him.</em></h2>
-      <p data-rise>He practises alone. The office keeps the files, the dates and the registry work in order, and can be reached ${esc(site.hours)}.</p>
+      <p data-rise>He leads every matter himself. The office keeps the files, the dates and the registry work in order, and can be reached ${esc(site.hours)}.</p>
     </header>
     <figure class="chamber-fig"><div class="ph" data-reveal>${img('chamber', { sizes: '(max-width: 1000px) 100vw, 55vw', pos: '50% 30%', alt: `${site.name} with the office team`, attr: 'data-parallax' })}</div><figcaption>${esc(site.name)} with the office team</figcaption></figure>
   </div>
@@ -390,7 +390,7 @@ const profilePage = () =>
   <div class="wrap">
     <header class="sec-head">
       ${tag(4, 'Milestones')}
-      <h2 data-split>Since 2011,<br><em>on his own account.</em></h2>
+      <h2 data-split>Since 2011,<br><em>year by year.</em></h2>
     </header>
     <ol class="edu-list" data-edu>
       ${milestones.map(([k, t, d]) => `<li data-rise><span class="edu-k">${esc(k)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
