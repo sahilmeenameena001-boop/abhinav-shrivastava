@@ -252,7 +252,7 @@ const home = () =>
       <p class="hero-eyebrow" data-hero-fade><i></i>${esc(site.role)} <b>·</b> ${esc(site.court)}</p>
       <h1 class="hero-title" aria-label="${esc(site.name)}">
         <span class="ln"><span>Abhinav</span></span>
-        <span class="ln"><span><em>Shrivastava</em></span></span>
+        <span class="ln"><span><em>Srivastava</em></span></span>
       </h1>
       <p class="hero-lead" data-hero-fade>${esc(hero.lead)}</p>
       <div class="hero-cta" data-hero-fade>${btn('The practice', '/practice/', 'btn-red')}<a class="link" href="/profile/">Read the profile</a></div>

@@ -1,6 +1,6 @@
-# Abhinav Shrivastava, Advocate-on-Record
+# Abhinav Srivastava, Advocate-on-Record
 
-Website for Abhinav Shrivastava, Advocate-on-Record, Supreme Court of India. Built by Shadow Creative Labs.
+Website for Abhinav Srivastava, Advocate-on-Record, Supreme Court of India. Built by Shadow Creative Labs.
 
 - `src/content.mjs` holds all copy. Facts come from his earlier site (abhinavshrivastava.com), reworded.
 - `scripts/build-pages.mjs` generates every HTML page from it (`npm run pages`; runs before `dev` and `build`).

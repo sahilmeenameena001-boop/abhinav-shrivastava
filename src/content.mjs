@@ -4,7 +4,7 @@
 // information. Legal procedures are written as proper nouns (Bail, Appeal, Writ Petition).
 
 export const site = {
-  name: 'Abhinav Shrivastava',
+  name: 'Abhinav Srivastava',
   role: 'Advocate-on-Record',
   court: 'Supreme Court of India',
   city: 'New Delhi',
@@ -251,7 +251,7 @@ export const forums = [
 export const forumsNote = 'He also appears before appellate tribunals, commissions and regulators that sit in Delhi.';
 
 export const profile = {
-  lead: 'Abhinav Shrivastava is an Advocate-on-Record of the Supreme Court of India. He practises on his own in New Delhi: he runs no law firm and is not a partner in any firm or chamber.',
+  lead: 'Abhinav Srivastava is an Advocate-on-Record of the Supreme Court of India. He practises on his own in New Delhi: he runs no law firm and is not a partner in any firm or chamber.',
   body: [
     'He began independent practice in 2011, at the age of 25, with no firm behind him, and has practised on his own ever since. In that time he has appeared in criminal, civil and commercial cases before the Supreme Court, which remains his principal court, and before the High Courts, District Courts and tribunals in Delhi.',
     'As an Advocate-on-Record he has briefed and worked alongside many Senior Advocates of the Supreme Court. In 2015 Bharat Heavy Electricals Limited, a Maharatna public sector company, nominated him as its counsel before the Supreme Court, the High Court at Delhi and the courts and tribunals of Delhi.',
@@ -320,13 +320,13 @@ export const faqs = [
   ['Does the office take matters outside Delhi?', 'Yes. Matters from any State can be taken to the Supreme Court. Before High Courts outside Delhi he appears along with local counsel.'],
 ];
 
-export const declaration = 'In compliance with Rule 36, Section IV of the Bar Council of India Rules, I declare that the information given on this website is true. Abhinav Shrivastava, Advocate.';
+export const declaration = 'In compliance with Rule 36, Section IV of the Bar Council of India Rules, I declare that the information given on this website is true. Abhinav Srivastava, Advocate.';
 
 export const disclaimer = [
-  'The rules of the Bar Council of India do not permit advocates to solicit work or to advertise. This website is meant only to provide general information about Mr. Abhinav Shrivastava and his practice.',
-  'By entering this website you acknowledge that you are seeking this information of your own accord, and that there has been no solicitation, invitation or inducement of any kind from Mr. Shrivastava or anyone on his behalf.',
-  'Nothing on this website is legal advice, and using it does not create a lawyer-client relationship. Mr. Shrivastava is not liable for any action taken on the basis of the material here; please seek independent legal advice on your own matter.',
-  'The contents of this website are the intellectual property of Mr. Abhinav Shrivastava.',
+  'The rules of the Bar Council of India do not permit advocates to solicit work or to advertise. This website is meant only to provide general information about Mr. Abhinav Srivastava and his practice.',
+  'By entering this website you acknowledge that you are seeking this information of your own accord, and that there has been no solicitation, invitation or inducement of any kind from Mr. Srivastava or anyone on his behalf.',
+  'Nothing on this website is legal advice, and using it does not create a lawyer-client relationship. Mr. Srivastava is not liable for any action taken on the basis of the material here; please seek independent legal advice on your own matter.',
+  'The contents of this website are the intellectual property of Mr. Abhinav Srivastava.',
 ];
 
 // Talks and events, read from the announcements published on his earlier site (public/images/event-N-lg.webp).
