@@ -100,6 +100,6 @@ svg = lambda d, fill='#432c32': f'<svg xmlns="http://www.w3.org/2000/svg" viewBo
 for old in ('mark.svg', 'lockup.svg'):
     (logo / old).unlink(missing_ok=True)
 (ROOT / 'public' / 'favicon.svg').write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="16" fill="#12100e"/><path fill="#f4efe6" d="{MONO}"/></svg>\n'
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124"><rect x="-12" y="-12" width="124" height="124" rx="16" fill="#2c1a20"/><path fill="#f7f2e7" d="{MONO}"/></svg>\n'
 )
 print('emblem', len(EMBLEM), 'monogram', len(MONO), 'boxes', [round(v) for v in box(arch)], [round(v) for v in box(mono)])

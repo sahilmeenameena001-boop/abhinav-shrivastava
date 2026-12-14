@@ -95,7 +95,7 @@ const head = ({ title, description, path }) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#12100e">
+<meta name="theme-color" content="#f7f2e7">
 <link rel="canonical" href="${site.url}${path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -245,8 +245,7 @@ const home = () =>
   page(
     { id: 'home', path: '/', title: `${site.name} | ${site.role}, ${site.court}`, description: `${site.name} is an ${site.role} of the ${site.court}, in independent practice in ${site.city} since ${site.since}. Constitutional, criminal, commercial, civil, family, property and tax matters.` },
     `
-<section class="hero ink" data-hero>
-  <div class="hero-photo" aria-hidden="true">${img('supreme-court', { eager: true, pos: '62% 40%', attr: 'data-hero-photo' })}</div>
+<section class="hero" data-hero>
   <div class="hero-ribbon" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><path data-ribbon d="M-40 640C200 520 330 820 620 690S930 300 1180 420s220 300 320 250"/></svg></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
@@ -258,7 +257,7 @@ const home = () =>
       <p class="hero-lead" data-hero-fade>${esc(hero.lead)}</p>
       <div class="hero-cta" data-hero-fade>${btn('The practice', '/practice/', 'btn-red')}<a class="link" href="/profile/">Read the profile</a></div>
     </div>
-    <div class="hero-art">${balance()}</div>
+    <div class="hero-art"><div class="hero-arch" data-hero-arch>${img('supreme-court', { eager: true, sizes: '(max-width: 1000px) 74vw, 36vw', pos: '42% 40%', alt: 'The Supreme Court of India', attr: 'data-hero-photo' })}</div><div class="hero-seal">${balance()}</div></div>
   </div>
   <div class="wrap hero-foot" data-hero-fade>
     <span>In practice since ${site.since}</span><span>${esc(site.city)}</span><span>${esc(site.court)}</span><span class="hero-scroll">Scroll<i></i></span>
